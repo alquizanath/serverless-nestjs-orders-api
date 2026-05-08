@@ -1,0 +1,44 @@
+service: nest-orders-serverless-api
+
+frameworkVersion: "4"
+
+useDotenv: true
+
+plugins:
+  - serverless-offline
+
+provider:
+  name: aws
+  runtime: nodejs22.x
+  region: ap-southeast-1
+  stage: ${opt:stage, 'dev'}
+  memorySize: 512
+  timeout: 10
+  logRetentionInDays: 7
+  environment:
+    NODE_ENV: ${env:NODE_ENV, 'development'}
+    APP_NAME: ${env:APP_NAME, 'nest-orders-serverless-api'}
+    JWT_SECRET: ${env:JWT_SECRET}
+    JWT_EXPIRES_IN: ${env:JWT_EXPIRES_IN, '1h'}
+    DEMO_CUSTOMER_EMAIL: ${env:DEMO_CUSTOMER_EMAIL, 'nath@example.com'}
+    DEMO_CUSTOMER_PASSWORD: ${env:DEMO_CUSTOMER_PASSWORD, 'Password123!'}
+
+functions:
+  api:
+    handler: dist/lambda.handler
+    events:
+      - http:
+          method: ANY
+          path: /
+      - http:
+          method: ANY
+          path: "{proxy+}"
+
+package:
+  patterns:
+    - "!src/**"
+    - "!test/**"
+    - "!**/*.spec.ts"
+    - "!**/*.map"
+    - "dist/**"
+    - "node_modules/**"
